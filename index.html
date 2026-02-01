@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="X-Diary - A minimalist personal diary">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <title>X-Diary</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__inner">
+                <h1 class="header__logo">X-Diary</h1>
+                <nav class="header__nav">
+                    <a href="#/timeline" class="header__link" data-view="timeline">Timeline</a>
+                    <a href="#/calendar" class="header__link" data-view="calendar">Calendar</a>
+                    <a href="#/time-capsule" class="header__link" data-view="time-capsule">Time Capsule</a>
+                    <a href="#/settings" class="header__link" data-view="settings">Settings</a>
+                    <button class="header__theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                        <span class="theme-icon theme-icon--light">☀️</span>
+                        <span class="theme-icon theme-icon--dark">🌙</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Timeline View -->
+            <section id="timeline-view" class="view view--active">
+                <div class="timeline">
+                    <div class="timeline__empty" id="timeline-empty">
+                        <h2>Welcome to X-Diary</h2>
+                        <p>Your personal space for daily reflections</p>
+                        <button class="btn btn--primary" id="write-first-entry">Write your first entry</button>
+                    </div>
+                    <div class="timeline__entries" id="timeline-entries"></div>
+                    <div class="timeline__loading" id="timeline-loading" style="display: none;">
+                        <div class="spinner"></div>
+                    </div>
+                    <div class="timeline__end" id="timeline-end" style="display: none;">
+                        You've reached the beginning
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar View -->
+            <section id="calendar-view" class="view">
+                <div class="calendar">
+                    <div class="calendar__header">
+                        <button class="calendar__nav" id="calendar-prev">←</button>
+                        <h2 class="calendar__month" id="calendar-month"></h2>
+                        <button class="calendar__nav" id="calendar-next">→</button>
+                    </div>
+                    <div class="calendar__grid" id="calendar-grid"></div>
+                    <div class="calendar__actions">
+                        <button class="btn btn--secondary" id="calendar-today">Today</button>
+                        <button class="btn btn--secondary" id="calendar-jump">Jump to Date</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Time Capsule View -->
+            <section id="time-capsule-view" class="view">
+                <div class="time-capsule">
+                    <h2 class="time-capsule__title">This Time in Previous Years</h2>
+                    <div class="time-capsule__entries" id="time-capsule-entries"></div>
+                    <div class="time-capsule__empty" id="time-capsule-empty" style="display: none;">
+                        <p>No entries from this time in previous years.</p>
+                        <p>Write today's entry to create memories for next year!</p>
+                    </div>
+                    <div class="time-capsule__actions">
+                        <button class="btn btn--secondary" id="random-memory">Random Memory</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-view" class="view">
+                <div class="settings">
+                    <h2>Settings</h2>
+                    <div class="settings__section">
+                        <h3>Theme</h3>
+                        <div class="settings__option">
+                            <label>
+                                <input type="radio" name="theme" value="light" id="theme-light">
+                                Light
+                            </label>
+                            <label>
+                                <input type="radio" name="theme" value="dark" id="theme-dark">
+                                Dark
+                            </label>
+                            <label>
+                                <input type="radio" name="theme" value="system" id="theme-system">
+                                System
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings__section">
+                        <h3>Timeline Density</h3>
+                        <div class="settings__option">
+                            <label>
+                                <input type="radio" name="density" value="comfortable" id="density-comfortable">
+                                Comfortable
+                            </label>
+                            <label>
+                                <input type="radio" name="density" value="compact" id="density-compact">
+                                Compact
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings__section">
+                        <h3>Data Management</h3>
+                        <div class="settings__storage" id="storage-usage"></div>
+                        <button class="btn btn--secondary" id="export-data">Export Data</button>
+                        <button class="btn btn--secondary" id="import-data">Import Data</button>
+                        <input type="file" id="import-file" accept=".json" style="display: none;">
+                    </div>
+                    <div class="settings__section">
+                        <h3>Danger Zone</h3>
+                        <button class="btn btn--danger" id="clear-cache">Clear Cache</button>
+                        <button class="btn btn--danger" id="reset-db">Reset All Data</button>
+                    </div>
+                    <div class="settings__section">
+                        <p class="settings__version">X-Diary v1.0.0</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Action Button for Composer -->
+        <button class="fab" id="fab-compose" aria-label="New entry">
+            <span class="fab__icon">+</span>
+        </button>
+
+        <!-- Composer Modal -->
+        <div class="modal" id="composer-modal">
+            <div class="modal__overlay" id="modal-overlay"></div>
+            <div class="modal__content">
+                <div class="composer">
+                    <h2 class="composer__title">New Entry</h2>
+                    <div class="composer__emotions" id="emotion-tags">
+                        <button class="emotion-btn" data-emotion="happy" aria-label="Happy">😊 Happy</button>
+                        <button class="emotion-btn" data-emotion="sad" aria-label="Sad">😢 Sad</button>
+                        <button class="emotion-btn" data-emotion="neutral" aria-label="Neutral">😐 Neutral</button>
+                        <button class="emotion-btn" data-emotion="excited" aria-label="Excited">🤩 Excited</button>
+                        <button class="emotion-btn" data-emotion="calm" aria-label="Calm">😌 Calm</button>
+                        <button class="emotion-btn" data-emotion="anxious" aria-label="Anxious">😰 Anxious</button>
+                    </div>
+                    <textarea
+                        class="composer__textarea"
+                        id="entry-text"
+                        placeholder="What's on your mind?"
+                        rows="5"
+                        aria-label="Entry text"
+                    ></textarea>
+                    <div class="composer__char-count" id="char-count" style="display: none;"></div>
+                    <div class="composer__images" id="image-previews"></div>
+                    <div class="composer__actions">
+                        <button class="btn btn--secondary" id="add-image">📷 Add Image</button>
+                        <input type="file" id="image-input" accept="image/*" multiple style="display: none;">
+                        <div class="composer__right">
+                            <button class="btn btn--secondary" id="cancel-entry">Cancel</button>
+                            <button class="btn btn--primary" id="save-entry">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Lightbox -->
+        <div class="lightbox" id="lightbox" style="display: none;">
+            <div class="lightbox__overlay" id="lightbox-overlay"></div>
+            <button class="lightbox__close" id="lightbox-close">×</button>
+            <img class="lightbox__image" id="lightbox-image" src="" alt="Full size image">
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/router.js"></script>
+    <script src="js/entries.js"></script>
+    <script src="js/images.js"></script>
+    <script src="js/views/timeline.js"></script>
+    <script src="js/views/calendar.js"></script>
+    <script src="js/views/time-capsule.js"></script>
+    <script src="js/views/composer.js"></script>
+    <script src="js/views/settings.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
